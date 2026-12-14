@@ -1,0 +1,19 @@
+{
+  "name": "livro-margaridas",
+  "version": "1.0.0",
+  "description": "Livro de Margaridas - Diário com IA",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["diary", "ai", "margaridas"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "openai": "^4.20.0"
+  }
+}

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minhas memórias - Diário</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px;
+      background: linear-gradient(160deg, #2e1065 0%, #6d28d9 40%, #c084fc 100%);
+    }
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      opacity: 0.3;
+      pointer-events: none;
+      animation: drift 9s ease-in-out infinite;
+      filter: blur(1px);
+    }
+    .orb.a { width: 240px; height: 240px; background: #d8b4fe; top: -60px; left: -40px; }
+    .orb.b { width: 180px; height: 180px; background: #f0abfc; bottom: 20px; right: -30px; animation-delay: 2s; }
+    @keyframes drift { 0%,100% { transform: translate(0,0); } 50% { transform: translate(10px,-16px); } }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(12px);} to { opacity:1; transform: translateY(0);} }
+
+    .shell {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(255, 248, 255, 0.96);
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 28px;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(6px);
+      animation: fadeUp 0.5s ease;
+    }
+    .header {
+      padding: 22px 22px 18px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7 60%, #d8b4fe);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header-left h1 { margin: 0; font-size: 22px; }
+    .header-left p { margin: 4px 0 0; font-size: 12px; opacity: 0.92; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: rgba(255,255,255,0.32); transform: translateY(-1px); }
+    .btn.solid { background: #fff; color: #6d28d9; border-color: #fff; }
+    .btn.danger {
+      background: #fff0f3;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+    .btn.danger:hover { background: #ffe4e6; transform: translateY(-1px); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 18px 0;
+      background: #fcfaff;
+      border-bottom: 1px solid #eadcff;
+    }
+    .tab {
+      padding: 12px 16px;
+      border: none;
+      background: transparent;
+      color: #7c6f93;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.2s ease;
+    }
+    .tab:hover { color: #6d28d9; }
+    .tab.ativa { color: #6d28d9; border-bottom-color: #8b5cf6; }
+
+    .content { padding: 18px; min-height: 420px; background: #fcfaff; }
+    .panel { display: none; animation: fadeUp 0.25s ease; }
+    .panel.ativa { display: block; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .count { font-size: 13px; color: #7c6f93; font-weight: 600; }
+    .search {
+      padding: 10px 14px;
+      border: 2px solid #e9d5ff;
+      border-radius: 12px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      min-width: 220px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .search:focus { border-color: #a855f7; box-shadow: 0 0 0 4px rgba(168,85,247,0.08); }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: #fff;
+      border: 1px solid #eadcff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 10px rgba(124,58,237,0.04);
+      animation: fadeUp 0.25s ease;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #f3e8ff;
+      color: #6d28d9;
+    }
+    .badge.user { background: #ede9fe; color: #5b21b6; }
+    .badge.bot { background: #fce7f3; color: #9d174d; }
+    .date { font-size: 11px; color: #8b7a9e; }
+    .card-body { font-size: 14px; color: #3b2f4a; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+    .card-body.muted { color: #8b7a9e; font-style: italic; }
+
+    .conversa-pair { display: flex; flex-direction: column; gap: 8px; }
+    .bubble {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bubble.user { background: #f5f3ff; border: 1px solid #e9d5ff; color: #3b2f4a; }
+    .bubble.bot { background: #fff; border: 1px solid #f3e8f5; color: #3b2f4a; }
+    .bubble-label { font-size: 11px; font-weight: 700; margin-bottom: 6px; display: block; }
+    .bubble.user .bubble-label { color: #6d28d9; }
+    .bubble.bot .bubble-label { color: #be185d; }
+
+    .empty {
+      text-align: center;
+      padding: 50px 20px;
+      color: #7c6f93;
+    }
+    .empty .icon { font-size: 44px; margin-bottom: 10px; }
+    .empty p { margin: 0; font-size: 14px; line-height: 1.6; }
+
+    @media (max-width: 640px) {
+      .header { padding: 18px 16px; }
+      .content { padding: 14px; }
+      .search { width: 100%; min-width: 0; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+
+  <div class="shell">
+    <div class="header">
+      <div class="header-left">
+        <h1>Minhas memórias 📚</h1>
+        <p>Aqui ficam seus textos e conversas guardados com carinho</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn solid" href="/diario">← Voltar ao diário</a>
+        <button class="btn" onclick="fazerLogout()">Sair</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab ativa" id="tabRegistros" onclick="mudarAba('registros')">📝 Meus textos</button>
+      <button class="tab" id="tabConversas" onclick="mudarAba('conversas')">💬 Conversas</button>
+    </div>
+
+    <div class="content">
+      <div class="panel ativa" id="panelRegistros">
+        <div class="toolbar">
+          <span class="count" id="countRegistros">0 textos</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input class="search" id="buscaRegistros" type="text" placeholder="Buscar nos textos..." oninput="filtrarRegistros()">
+            <button class="btn danger" onclick="apagarRegistros()">🗑️ Apagar textos</button>
+          </div>
+        </div>
+        <div class="list" id="listaRegistros"></div>
+      </div>
+
+      <div class="panel" id="panelConversas">
+        <div class="toolbar">
+          <span class="count" id="countConversas">0 conversas</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input class="search" id="buscaConversas" type="text" placeholder="Buscar nas conversas..." oninput="filtrarConversas()">
+            <button class="btn danger" onclick="apagarConversas()">🗑️ Apagar conversas</button>
+          </div>
+        </div>
+        <div class="list" id="listaConversas"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let todosRegistros = [];
+  let todasConversas = [];
+
+  const moodLabels = {
+    feliz: '😊 Feliz',
+    calma: '😌 Calma',
+    triste: '😢 Triste',
+    ansiosa: '😰 Ansiosa',
+    irritada: '😤 Irritada'
+  };
+
+  function mudarAba(aba) {
+    const reg = aba === 'registros';
+    document.getElementById('panelRegistros').classList.toggle('ativa', reg);
+    document.getElementById('panelConversas').classList.toggle('ativa', !reg);
+    document.getElementById('tabRegistros').classList.toggle('ativa', reg);
+    document.getElementById('tabConversas').classList.toggle('ativa', !reg);
+  }
+
+  function formatarData(iso) {
+    try { return new Date(iso).toLocaleString('pt-BR'); } catch (e) { return ''; }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function renderRegistros(lista) {
+    const el = document.getElementById('listaRegistros');
+    document.getElementById('countRegistros').textContent = lista.length + (lista.length === 1 ? ' texto' : ' textos');
+    if (!lista.length) {
+      el.innerHTML = '<div class="empty"><div class="icon">📝</div><p>Nenhum texto guardado ainda.<br>Volte ao diário e escreva o que sentir.</p></div>';
+      return;
+    }
+    el.innerHTML = lista.map(entry => {
+      const mood = entry.mood && moodLabels[entry.mood] ? `<span class="badge">${escapeHtml(moodLabels[entry.mood])}</span>` : '';
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div class="meta">${mood}<span class="badge">📝 Diário</span></div>
+            <span class="date">${formatarData(entry.createdAt)}</span>
+          </div>
+          <div class="card-body">${escapeHtml(entry.content || '')}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderConversas(lista) {
+    const el = document.getElementById('listaConversas');
+    document.getElementById('countConversas').textContent = lista.length + (lista.length === 1 ? ' conversa' : ' conversas');
+    if (!lista.length) {
+      el.innerHTML = '<div class="empty"><div class="icon">💬</div><p>Nenhuma conversa ainda.<br>Quando você conversar com a IA, ela aparece aqui.</p></div>';
+      return;
+    }
+    el.innerHTML = lista.map(c => {
+      const resposta = c.resposta || (c.erro ? 'Erro: ' + c.erro : 'Sem resposta');
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div class="meta"><span class="badge">💬 Conversa</span></div>
+            <span class="date">${formatarData(c.createdAt)}</span>
+          </div>
+          <div class="conversa-pair">
+            <div class="bubble user">
+              <span class="bubble-label">Você</span>
+              ${escapeHtml(c.mensagem || '')}
+            </div>
+            <div class="bubble bot">
+              <span class="bubble-label">Conselheira 🌸</span>
+              ${escapeHtml(resposta)}
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function filtrarRegistros() {
+    const q = document.getElementById('buscaRegistros').value.toLowerCase().trim();
+    const filtrados = !q ? todosRegistros : todosRegistros.filter(e => (e.content || '').toLowerCase().includes(q) || (e.mood || '').toLowerCase().includes(q));
+    renderRegistros(filtrados);
+  }
+
+  function filtrarConversas() {
+    const q = document.getElementById('buscaConversas').value.toLowerCase().trim();
+    const filtrados = !q ? todasConversas : todasConversas.filter(c =>
+      (c.mensagem || '').toLowerCase().includes(q) || (c.resposta || '').toLowerCase().includes(q)
+    );
+    renderConversas(filtrados);
+  }
+
+  async function carregarDados() {
+    try {
+      const [r1, r2] = await Promise.all([fetch('/api/registro'), fetch('/api/conversas')]);
+      if (r1.ok) {
+        const d1 = await r1.json();
+        todosRegistros = (d1.entries || []).slice().reverse();
+        renderRegistros(todosRegistros);
+      } else {
+        renderRegistros([]);
+      }
+      if (r2.ok) {
+        const d2 = await r2.json();
+        todasConversas = (d2.conversas || []).slice().reverse();
+        renderConversas(todasConversas);
+      } else {
+        renderConversas([]);
+      }
+    } catch (e) {
+      renderRegistros([]);
+      renderConversas([]);
+    }
+  }
+
+  async function apagarRegistros() {
+    if (!confirm('Apagar todos os textos salvos? Essa ação não pode ser desfeita.')) return;
+    try {
+      const res = await fetch('/api/registro', { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+      todosRegistros = [];
+      renderRegistros(todosRegistros);
+    } catch (e) {
+      alert('Não foi possível apagar os textos.');
+    }
+  }
+
+  async function apagarConversas() {
+    if (!confirm('Apagar todas as conversas? Essa ação não pode ser desfeita.')) return;
+    try {
+      const res = await fetch('/api/conversas', { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+      todasConversas = [];
+      renderConversas(todasConversas);
+    } catch (e) {
+      alert('Não foi possível apagar as conversas.');
+    }
+  }
+
+  function fazerLogout() {
+    try { window.fetch('/api/logout', { method: 'POST' }); } catch (e) {}
+    window.location.href = '/';
+  }
+
+  async function verificarAuth() {
+    try {
+      const res = await fetch('/api/auth-status');
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.loggedIn) { window.location.href = '/'; return false; }
+      return true;
+    } catch (e) { window.location.href = '/'; return false; }
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const ok = await verificarAuth();
+    if (!ok) return;
+    await carregarDados();
+  });
+</script>
+</body>
+</html>

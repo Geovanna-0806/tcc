@@ -1,0 +1,25 @@
+﻿# Dependências
+node_modules/
+**/node_modules/
+
+# Variáveis de ambiente / segredos
+.env
+.env.*
+**/.env
+**/.env.*
+beckend/.env
+
+# Dados pessoais/sensíveis do app
+beckend/data/*.json
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Sistema/IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

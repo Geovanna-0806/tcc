@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diário de uma memória</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      background: linear-gradient(160deg, #2e1065 0%, #6d28d9 40%, #c084fc 100%);
+      overflow: hidden;
+    }
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(1px);
+      opacity: 0.35;
+      pointer-events: none;
+      animation: drift 9s ease-in-out infinite;
+    }
+    .orb.a { width: 240px; height: 240px; background: #d8b4fe; top: -60px; left: -40px; }
+    .orb.b { width: 180px; height: 180px; background: #f0abfc; bottom: 20px; right: -30px; animation-delay: 2s; }
+    .orb.c { width: 90px; height: 90px; background: #c4b5fd; top: 18%; right: 18%; animation-delay: 4s; }
+    @keyframes drift {
+      0%,100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(10px, -16px) scale(1.05); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .phone {
+      width: 100%;
+      max-width: 400px;
+      height: min(800px, 94vh);
+      background: rgba(255, 248, 255, 0.96);
+      border: 8px solid #3b0764;
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+      animation: popIn 0.6s ease;
+      backdrop-filter: blur(6px);
+    }
+    .phone-header {
+      padding: 18px 16px 14px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7 60%, #d8b4fe);
+      text-align: center;
+      color: #fff;
+      position: relative;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.25);
+    }
+    .phone-header h1 { margin: 0; font-size: 19px; letter-spacing: 0.2px; }
+    .phone-header p { margin: 4px 0 0; font-size: 11px; opacity: 0.92; }
+    .header-actions {
+      position: absolute;
+      top: 14px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.35); transform: translateY(-1px); }
+    .phone-content { flex: 1; overflow: hidden; padding: 14px; display: flex; flex-direction: column; }
+    .view { display: none; height: 100%; flex-direction: column; animation: fadeSlide 0.3s ease; }
+    .view.ativa { display: flex; }
+    .view-title { margin: 0 0 10px; font-size: 16px; color: #4c1d95; display: flex; align-items: center; gap: 8px; }
+    .mood-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .mood-btn {
+      flex: 1;
+      min-width: 58px;
+      padding: 8px 4px;
+      border: 2px solid #e9d5ff;
+      background: #faf5ff;
+      border-radius: 14px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .mood-btn span { display: block; font-size: 9px; color: #7c6f93; margin-top: 2px; font-weight: 600; }
+    .mood-btn:hover { transform: translateY(-2px); border-color: #c084fc; }
+    .mood-btn.selected { background: #ede9fe; border-color: #8b5cf6; box-shadow: 0 4px 12px rgba(139,92,246,0.2); }
+    #diarioTexto {
+      width: 100%;
+      min-height: 130px;
+      padding: 14px;
+      border: 2px solid #e9d5ff;
+      border-radius: 16px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      background: #fdfaff;
+      color: #3b2f4a;
+      line-height: 1.5;
+      transition: all 0.25s ease;
+    }
+    #diarioTexto:focus { outline: none; border-color: #a855f7; box-shadow: 0 0 0 4px rgba(168,85,247,0.1); }
+    #diarioTexto::placeholder { color: #a89bb8; }
+    .btn-salvar {
+      margin-top: 10px;
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(124,58,237,0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-salvar:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(124,58,237,0.4); }
+    .btn-salvar:active { transform: translateY(0); }
+    #statusSalvar { margin-top: 8px; font-size: 12px; color: #7c6f93; min-height: 18px; padding-left: 2px; }
+    .hint-card {
+      margin-top: auto;
+      background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+      border: 1px solid #ddd6fe;
+      border-radius: 16px;
+      padding: 14px;
+      color: #5b4b7a;
+      font-size: 13px;
+      line-height: 1.5;
+      animation: fadeSlide 0.5s ease;
+    }
+    .hint-card strong { color: #6d28d9; display: block; margin-bottom: 4px; }
+    .mini-stats {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0 6px;
+    }
+    .stat {
+      flex: 1;
+      background: #faf5ff;
+      border: 1px solid #eadcff;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat .num { font-size: 18px; font-weight: 800; color: #7c3aed; display: block; }
+    .stat .lbl { font-size: 10px; color: #7c6f93; margin-top: 2px; display: block; }
+    .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 10px; }
+    .msg { max-width: 84%; padding: 10px 13px; border-radius: 18px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; animation: fadeSlide 0.25s ease; }
+    .msg.user { align-self: flex-end; background: linear-gradient(135deg, #7c3aed, #9333ea); color: #fff; border-bottom-right-radius: 5px; box-shadow: 0 4px 12px rgba(124,58,237,0.25); }
+    .msg.bot { align-self: flex-start; background: #fff; color: #3b2f4a; border: 1px solid #eadcff; border-bottom-left-radius: 5px; }
+    .msg.typing { color: #8b7a9e; font-style: italic; }
+    .chat-input-row { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid #eadcff; align-items: flex-end; }
+    #chatInput {
+      flex: 1;
+      min-height: 44px;
+      max-height: 110px;
+      padding: 11px 14px;
+      border: 2px solid #e9d5ff;
+      border-radius: 22px;
+      resize: none;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fdfaff;
+      transition: all 0.2s ease;
+    }
+    #chatInput:focus { outline: none; border-color: #a855f7; box-shadow: 0 0 0 4px rgba(168,85,247,0.08); }
+    #sendBtn {
+      padding: 0 18px;
+      height: 44px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(124,58,237,0.25);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    #sendBtn:hover { transform: translateY(-1px); }
+    #sendBtn:disabled { background: #c4b5d6; box-shadow: none; cursor: not-allowed; transform: none; }
+    .tab-bar { display: flex; border-top: 1px solid #eadcff; background: #fff; padding: 6px 8px 10px; gap: 6px; }
+    .tab {
+      flex: 1;
+      padding: 12px 6px;
+      background: #faf5ff;
+      color: #8b7a9e;
+      border: 1px solid #efe6fb;
+      border-radius: 16px;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab:hover { background: #f3eeff; }
+    .tab.ativa { color: #6d28d9; background: #ede9fe; border-color: #d8b4fe; box-shadow: 0 4px 10px rgba(124,58,237,0.1); }
+    .toast {
+      position: absolute;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #4c1d95;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 5;
+      max-width: 85%;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+
+  <div class="phone">
+    <div class="phone-header">
+      <h1>Diário de uma memória 🌸</h1>
+      <p>Um espaço só seu para sentir e desabafar</p>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="window.location.href='/conversas'" title="Ver histórico">📚</button>
+        <button class="icon-btn" onclick="fazerLogout()">Sair</button>
+      </div>
+    </div>
+
+    <div class="phone-content">
+      <div id="viewEscrever" class="view ativa">
+        <h2 class="view-title">Como você está? 💭</h2>
+        <div class="mood-row" id="moodRow">
+          <button type="button" class="mood-btn" data-mood="feliz" onclick="selecionarHumor(this)">😊<span>Feliz</span></button>
+          <button type="button" class="mood-btn" data-mood="calma" onclick="selecionarHumor(this)">😌<span>Calma</span></button>
+          <button type="button" class="mood-btn" data-mood="triste" onclick="selecionarHumor(this)">😢<span>Triste</span></button>
+          <button type="button" class="mood-btn" data-mood="ansiosa" onclick="selecionarHumor(this)">😰<span>Ansiosa</span></button>
+          <button type="button" class="mood-btn" data-mood="irritada" onclick="selecionarHumor(this)">😤<span>Irritada</span></button>
+        </div>
+        <textarea id="diarioTexto" rows="5" placeholder="Escreva aqui o que está no seu coração... ✨"></textarea>
+        <button type="button" class="btn-salvar" onclick="salvarTexto()">Salvar no diário 💜</button>
+        <div id="statusSalvar"></div>
+
+        <div class="mini-stats">
+          <div class="stat"><span class="num" id="statRegistros">0</span><span class="lbl">textos salvos</span></div>
+          <div class="stat"><span class="num" id="statConversas">0</span><span class="lbl">conversas</span></div>
+        </div>
+
+        <div class="hint-card">
+          <strong>✨ Dica</strong>
+          Seus textos ficam guardados com carinho. Para reler tudo, toque em <b>📚</b> no topo. Para desabafar, use a aba <b>Conversar</b>.
+        </div>
+      </div>
+
+      <div id="viewConversar" class="view">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-row">
+          <textarea id="chatInput" rows="1" placeholder="Escreva uma mensagem... 💬"></textarea>
+          <button type="button" id="sendBtn" onclick="enviarMensagem()">Enviar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button type="button" id="tabEscrever" class="tab ativa" onclick="mudarAba('escrever')">📝 Escrever</button>
+      <button type="button" id="tabConversar" class="tab" onclick="mudarAba('conversar')">💬 Conversar</button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+<script>
+  let abaAtual = 'escrever';
+  let humorSelecionado = '';
+
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function selecionarHumor(btn) {
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+    if (humorSelecionado === btn.dataset.mood) {
+      humorSelecionado = '';
+      return;
+    }
+    btn.classList.add('selected');
+    humorSelecionado = btn.dataset.mood;
+  }
+
+  function mudarAba(aba) {
+    abaAtual = aba;
+    const escrever = aba === 'escrever';
+    document.getElementById('viewEscrever').classList.toggle('ativa', escrever);
+    document.getElementById('viewConversar').classList.toggle('ativa', !escrever);
+    document.getElementById('tabEscrever').classList.toggle('ativa', escrever);
+    document.getElementById('tabConversar').classList.toggle('ativa', !escrever);
+
+    if (!escrever && !document.getElementById('chatMessages').children.length) {
+      adicionarMsg('Oi! 🌷 Estou aqui para te ouvir. Me conta como você está se sentindo hoje. 💜', 'bot');
+      document.getElementById('chatInput').focus();
+    } else if (escrever) {
+      document.getElementById('diarioTexto').focus();
+    }
+  }
+
+  function adicionarMsg(texto, tipo) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg ' + tipo;
+    div.textContent = texto;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function carregarContadores() {
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch('/api/registro'),
+        fetch('/api/conversas')
+      ]);
+      if (r1.ok) {
+        const d1 = await r1.json();
+        document.getElementById('statRegistros').textContent = (d1.entries || []).length;
+      }
+      if (r2.ok) {
+        const d2 = await r2.json();
+        document.getElementById('statConversas').textContent = (d2.conversas || []).length;
+      }
+    } catch (e) { /* silencioso */ }
+  }
+
+  async function salvarTexto() {
+    const textoEl = document.getElementById('diarioTexto');
+    const status = document.getElementById('statusSalvar');
+    const content = textoEl.value.trim();
+    if (!content) {
+      status.textContent = 'Escreva algo antes de salvar. 😊';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content, mood: humorSelecionado, userWantsAI: false })
+      });
+      if (!res.ok) throw new Error('Erro ao salvar');
+      textoEl.value = '';
+      humorSelecionado = '';
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+      status.textContent = '';
+      mostrarToast('Texto salvo com carinho! 💜');
+      await carregarContadores();
+    } catch (err) {
+      status.textContent = 'Não foi possível salvar. Tente novamente.';
+    }
+  }
+
+  async function enviarMensagem() {
+    const input = document.getElementById('chatInput');
+    const btn = document.getElementById('sendBtn');
+    const texto = input.value.trim();
+    if (!texto) return;
+
+    input.value = '';
+    input.disabled = true;
+    btn.disabled = true;
+
+    adicionarMsg(texto, 'user');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'msg bot typing';
+    typingDiv.textContent = 'Digitando...';
+    const box = document.getElementById('chatMessages');
+    box.appendChild(typingDiv);
+    box.scrollTop = box.scrollHeight;
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: texto, userWantsAI: true })
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ message: 'Erro na conexão com o servidor' }));
+        typingDiv.remove();
+        adicionarMsg(errorData.message || 'Erro ao conectar com o servidor.', 'bot');
+        return;
+      }
+
+      const data = await res.json();
+      typingDiv.remove();
+      adicionarMsg((data && data.message) ? data.message : 'Nao consegui responder agora.', 'bot');
+      carregarContadores();
+    } catch (err) {
+      console.error(err);
+      typingDiv.remove();
+      adicionarMsg('Erro ao conectar com o servidor. Tenta de novo em instantes? 🙏', 'bot');
+    } finally {
+      input.disabled = false;
+      btn.disabled = false;
+      input.focus();
+    }
+  }
+
+  function fazerLogout() {
+    try { window.fetch('/api/logout', { method: 'POST' }); } catch (e) {}
+    window.location.href = '/';
+  }
+
+  async function verificarAuth() {
+    try {
+      const res = await fetch('/api/auth-status');
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.loggedIn) { window.location.href = '/'; return false; }
+      return true;
+    } catch (e) { window.location.href = '/'; return false; }
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const ok = await verificarAuth();
+    if (!ok) return;
+
+    document.getElementById('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviarMensagem(); }
+    });
+
+    await carregarContadores();
+    document.getElementById('diarioTexto').focus();
+  });
+</script>
+</body>
+</html>

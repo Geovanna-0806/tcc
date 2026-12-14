@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diário de uma memória - Login</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #2e1065 0%, #7c3aed 45%, #c084fc 100%);
+      overflow: hidden;
+    }
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.35;
+      animation: float 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .bg-shape.s1 { width: 220px; height: 220px; background: #d8b4fe; top: -40px; left: -40px; animation-delay: 0s; }
+    .bg-shape.s2 { width: 160px; height: 160px; background: #a78bfa; bottom: 40px; right: -20px; animation-delay: 1.5s; }
+    .bg-shape.s3 { width: 100px; height: 100px; background: #f0abfc; top: 20%; right: 15%; animation-delay: 3s; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-18px) scale(1.04); }
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .phone {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(255, 247, 255, 0.96);
+      border: 8px solid #3b0764;
+      border-radius: 32px;
+      padding: 30px 22px;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      animation: rise 0.7s ease;
+      backdrop-filter: blur(6px);
+    }
+    .logo {
+      font-size: 42px;
+      margin-bottom: 6px;
+      animation: float 3s ease-in-out infinite;
+      display: inline-block;
+    }
+    h2 { color: #4c1d95; margin: 0 0 4px; font-size: 22px; }
+    .tagline { color: #7c6f93; font-size: 12px; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; text-align: left; }
+    label { display: block; margin-bottom: 6px; color: #5b4b7a; font-weight: bold; font-size: 13px; }
+    .input-group { position: relative; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 42px 12px 12px;
+      border: 2px solid #e9d5ff;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #faf5ff;
+      transition: all 0.25s ease;
+    }
+    input:focus { outline: none; border-color: #a855f7; box-shadow: 0 0 0 4px rgba(168,85,247,0.12); }
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #7c3aed;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+      width: auto;
+      margin: 0;
+      box-shadow: none;
+    }
+    .btn-principal {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 20px rgba(124,58,237,0.35);
+    }
+    .btn-principal:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(124,58,237,0.45); }
+    .btn-principal:active { transform: translateY(0); }
+    .error, .success {
+      display: none;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 12px;
+      text-align: left;
+      font-size: 12px;
+    }
+    .error { background: #fde2e8; color: #9f1239; }
+    .success { background: #e9d5ff; color: #5b21b6; }
+    .links { margin-top: 18px; font-size: 12px; color: #6b5b7f; }
+    .link-btn {
+      background: none;
+      color: #7c3aed;
+      border: none;
+      padding: 0;
+      margin: 0;
+      width: auto;
+      font-size: 12px;
+      font-weight: bold;
+      text-decoration: underline;
+      cursor: pointer;
+      box-shadow: none;
+    }
+    .link-btn:hover { color: #5b21b6; }
+  </style>
+</head>
+<body>
+  <div class="bg-shape s1"></div>
+  <div class="bg-shape s2"></div>
+  <div class="bg-shape s3"></div>
+  <div class="phone">
+    <div class="logo">🌸</div>
+    <h2>Diário de uma memória</h2>
+    <div class="tagline">Seu cantinho seguro, com carinho e acolhimento 💜</div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Nome de Usuário</label>
+        <input type="text" id="username" required placeholder="Digite seu usuário">
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <div class="input-group">
+          <input type="password" id="password" required placeholder="Digite sua senha">
+          <button type="button" class="toggle-password" onclick="togglePasswordVisibility()" title="Mostrar senha">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-principal">Entrar no Diário ✨</button>
+    </form>
+
+    <form id="cadastroForm" style="display: none; margin-top: 18px;">
+      <div class="form-group">
+        <label>Escolha um username</label>
+        <input type="text" id="cadUsername" required placeholder="Seu nome de usuário">
+      </div>
+      <div class="form-group">
+        <label>Escolha uma senha</label>
+        <input type="password" id="cadPassword" required placeholder="Crie uma senha">
+      </div>
+      <button type="submit" class="btn-principal">Criar Conta 💜</button>
+    </form>
+
+    <div id="error" class="error"></div>
+    <div id="success" class="success"></div>
+
+    <div class="links">
+      Ainda não tem conta? <button type="button" class="link-btn" onclick="showCadastro()">Cadastre-se</button>
+      | <button type="button" class="link-btn" onclick="showLogin()">Login</button>
+    </div>
+  </div>
+
+<script>
+  function togglePasswordVisibility() {
+    const passwordInput = document.getElementById('password');
+    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+    passwordInput.setAttribute('type', type);
+    document.querySelector('.toggle-password').textContent = type === 'password' ? '👁️' : '🙈';
+  }
+
+  function showCadastro() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('cadastroForm').style.display = 'block';
+    document.getElementById('error').style.display = 'none';
+    document.getElementById('success').style.display = 'none';
+  }
+
+  function showLogin() {
+    document.getElementById('cadastroForm').style.display = 'none';
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('error').style.display = 'none';
+    document.getElementById('success').style.display = 'none';
+  }
+
+  const errorDiv = document.getElementById('error');
+  const successDiv = document.getElementById('success');
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.success) {
+        window.location.href = '/diario';
+      } else {
+        errorDiv.style.display = 'block';
+        errorDiv.textContent = (data && data.message) ? data.message : 'Erro ao fazer login.';
+      }
+    } catch (err) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = 'Nao foi possivel conectar ao servidor.';
+    }
+  });
+
+  document.getElementById('cadastroForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+    const username = document.getElementById('cadUsername').value;
+    const password = document.getElementById('cadPassword').value;
+
+    try {
+      const res = await fetch('/api/cadastro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.success) {
+        window.location.href = '/diario';
+      } else {
+        errorDiv.style.display = 'block';
+        errorDiv.textContent = (data && data.message) ? data.message : 'Erro ao cadastrar.';
+      }
+    } catch (err) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = 'Nao foi possivel conectar ao servidor.';
+    }
+  });
+</script>
+</body>
+</html>
